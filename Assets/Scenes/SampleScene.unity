@@ -289,12 +289,13 @@ MonoBehaviour:
   baldosaOriginal: {fileID: -1077799486856038428, guid: 47a2eca823e7b48898696e4bea881660, type: 3}
   matInicial: {fileID: 2100000, guid: b68aa6416d45646709b6245b16d47d45, type: 2}
   matFinal: {fileID: 2100000, guid: 2716bddf830f44c5eaa0938e026a50fb, type: 2}
-  solucion: []
   alto: 40
   ancho: 20
+  solucion: []
   allBaldosas: []
   inicio: {fileID: 0}
   fin: {fileID: 0}
+  missingTiles: 25
 --- !u!4 &400003087
 Transform:
   m_ObjectHideFlags: 0
@@ -780,7 +781,15 @@ MonoBehaviour:
     m_Id: 2f06e94a-7b87-45cb-906e-7dee7a5f2e11
     m_Processors: 
     m_Interactions: 
-    m_SingletonActionBindings: []
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: a9ce5f62-d467-4a8b-b5f6-a347daecb9ac
+      m_Path: <Keyboard>/space
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Start
+      m_Flags: 0
     m_Flags: 0
     m_Priority: 0
   generadorLaberinto: {fileID: 400003086}

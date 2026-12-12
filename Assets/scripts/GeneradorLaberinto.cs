@@ -1,89 +1,80 @@
 
 using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class GeneradorLaberinto : MonoBehaviour
 {
     [SerializeField] private GameObject personaje; 
     [SerializeField] private Baldosa baldosaOriginal; 
-
     [SerializeField] private Material matInicial;
     [SerializeField] private Material matFinal;
-    public List<Baldosa> solucion = new List<Baldosa>();
-    
-    
-    [SerializeField]private  int alto = 200;
-    [SerializeField]private  int ancho = 200; 
 
+    [SerializeField]private  int alto = 40;
+    [SerializeField]private  int ancho = 30; 
+
+    public List<Baldosa> solucion = new List<Baldosa>();
     public List<Baldosa> allBaldosas;
     public Baldosa inicio;
     public Baldosa fin;
+    [SerializeField] int missingTiles = 25;
+    
     void Start()
     {
         allBaldosas = new List<Baldosa>();
+        List<Baldosa> rejilla = new List<Baldosa>();
+
         for(int i=0; i<ancho; i++)
         {
             for(int j=0; j<alto; j++)
             {
-                if(Random.Range(0,100)>25)
+                if(Random.Range(0,100)>missingTiles)
                 {
                     Baldosa nueva = Instantiate(baldosaOriginal);
                     nueva.transform.position = new Vector3(i,0,j);
                     allBaldosas.Add(nueva);
+                    rejilla.Add(nueva);
+                }
+                else
+                {
+                    rejilla.Add(null);
                 }
             }
         }
-        for(int i=0; i<allBaldosas.Count; i++) allBaldosas[i].buscarBaldosasCercanas();
-        //generar una matriz de baldosas en el escenario     
-        // eliminar algunas baldosas para que sea un laberinto 
-        // Ejecutar "buscarBaldosasCercanas" en cada una 
 
-        // Elegir una baldosa de inicio (al azar)
+        for(int i=0; i<ancho; i++)
+        {
+            for(int j=0; j<alto; j++)
+            {
+                int pos = i * alto +j;
+                if(rejilla[pos] == null) continue;
+
+                if(i + 1 < ancho && rejilla[pos + alto] != null) rejilla[pos].puedoIr.Add(rejilla[pos + alto]);
+                if(i - 1 >= 0 && rejilla[pos - alto] != null) rejilla[pos].puedoIr.Add(rejilla[pos - alto]);
+                if(j + 1 < alto && rejilla[pos + 1] != null) rejilla[pos].puedoIr.Add(rejilla[pos + 1]);
+                if(j - 1 >= 0 && rejilla[pos - 1] != null) rejilla[pos].puedoIr.Add(rejilla[pos - 1]);
+            }
+        }
+
         inicio = allBaldosas[Random.Range(0, allBaldosas.Count)];
-        Renderer inicioRenderer = inicio.GetComponent<Renderer>();
-        inicioRenderer.material = matInicial;  
+        do
+        {
+            fin = allBaldosas[Random.Range(0, allBaldosas.Count)];
+        } while (fin == inicio);
 
-        // Elegir una baldosa de fin (al azar)
-        fin = allBaldosas[Random.Range(0, allBaldosas.Count)];
-        Renderer finRenderer = fin.GetComponent<Renderer>();
-        finRenderer.material = matFinal;  
-
-
-        //lanzar la ExploracionDeEstados
-            // obtendre el camino
-        Estado solucion = ExplorarEstados(inicio, fin);
-        // Mostrar camino
-
-    StartCoroutine(MostrarCamino());
+        inicio.GetComponent<Renderer>().material = matInicial;
+        fin.GetComponent<Renderer>().material = matFinal;
     }
-    void Update()
-    {
-        
-    }
-
-    private IEnumerator MostrarCamino()
+   
+    public IEnumerator MostrarCamino()
     {
         // Bucle por la lista de la solucion    
         for(int i=0; i<solucion.Count; i++)
         {
             // Mover el personaje a las coordenadas de la baldosa    
             // Esperar
-            yield return new WaitForSeconds(1);
+            personaje.transform.position = solucion[i].transform.position + Vector3.up;
+            yield return new WaitForSeconds(0.2f);
         }
     }
-
-    Estado ExplorarEstados(Baldosa inicio, Baldosa fin)
-    {
-        //crear lista pendientes
-        //añadir inicialmente solo "inicio"
-        //mientras queden estados en pendientes
-        //...
-              
-        //si se acaba la lista de pendientes sin llegar al final, no hay solucion
-        return null;                                      
-    }
-
-    
 }
