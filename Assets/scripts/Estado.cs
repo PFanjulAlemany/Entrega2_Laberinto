@@ -19,7 +19,10 @@ public class Estado
 
         heuristica = Vector3.Distance(baldosa.transform.position, fin.transform.position);
 
-        total = heuristica; 
+        //total = heuristica; --Esto se llama Voraz, busca una solucion de forma muy rapida, pero a veces toma un camino más largo
+
+        //A*--- recorrido + distancia estimada. equilibrado entre encontrar un camino corto y de forma rapida. 
+        total = pasos + heuristica; 
     }
     
 }
